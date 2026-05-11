@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Школьный портал</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Карточки */
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+
+        .header {
+            background: white;
+            border-radius: 20px;
+            padding: 20px 30px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 28px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-outline {
+            background: white;
+            border: 2px solid #667eea;
+            color: #667eea;
+        }
+
+        .homework-card {
+            border-left: 4px solid #667eea;
+            margin-bottom: 15px;
+        }
+
+        .homework-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .homework-desc {
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .homework-meta {
+            font-size: 12px;
+            color: #999;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #333;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 14px;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .role-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .teacher-badge {
+            background: #fee2e2;
+            color: #ef4444;
+        }
+
+        .student-badge {
+            background: #dbeafe;
+            color: #3b82f6;
+        }
+
+        .login-form {
+            max-width: 400px;
+            margin: 50px auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="app">
+        <!-- Экран входа -->
+        <div id="loginScreen">
+            <div class="card login-form">
+                <h1 style="text-align:center; margin-bottom: 20px;">🏫 Школьный портал</h1>
+                <div class="form-group">
+                    <label>Имя</label>
+                    <input type="text" id="loginName" placeholder="Учитель или Ученик">
+                </div>
+                <div class="form-group">
+                    <label>Пароль</label>
+                    <input type="password" id="loginPassword" placeholder="1234">
+                </div>
+                <div class="form-group">
+                    <label>Роль</label>
+                    <select id="loginRole" style="width:100%; padding:10px; border-radius:10px; border:2px solid #e0e0e0;">
+                        <option value="student">Ученик</option>
+                        <option value="teacher">Учитель</option>
+                    </select>
+                </div>
+                <button class="btn btn-primary" style="width:100%" onclick="login()">Войти</button>
+            </div>
+        </div>
+
+        <!-- Главный экран -->
+        <div id="mainScreen" style="display:none;">
+            <div class="header">
+                <div>
+                    <h1>🏫 Школьный портал</h1>
+                    <p id="userInfo" style="color:#666; margin-top:5px;"></p>
+                </div>
+                <button class="btn btn-outline" onclick="logout()">Выйти</button>
+            </div>
+
+            <!-- Форма для учителя (скрыта по умолчанию) -->
+            <div id="teacherForm" class="card" style="display:none;">
+                <h3>📚 Добавить домашнее задание</h3>
+                <div class="form-group">
+                    <label>Название предмета</label>
+                    <input type="text" id="hwTitle" placeholder="Например: Математика, §5">
+                </div>
+                <div class="form-group">
+                    <label>Описание задания</label>
+                    <textarea id="hwDesc" placeholder="Что нужно сделать..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Срок сдачи</label>
+                    <input type="date" id="hwDue">
+                </div>
+                <button class="btn btn-primary" onclick="addHomework()">➕ Добавить</button>
+            </div>
+
+            <!-- Список домашек -->
+            <div class="card">
+                <h3>📖 Домашние задания</h3>
+                <div id="homeworksList"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentUser = null;
+
+        async function login() {
+            const name = document.getElementById('loginName').value;
+            const password = document.getElementById('loginPassword').value;
+            const role = document.getElementById('loginRole').value;
+
+            const res = await fetch('/api/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name, password, role })
+            });
+            const data = await res.json();
+
+            if (data.success) {
+                currentUser = data.user;
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('mainScreen').style.display = 'block';
+                document.getElementById('userInfo').innerHTML = `👋 ${currentUser.name} (${currentUser.role === 'teacher' ? 'Учитель' : 'Ученик'})`;
+                
+                if (currentUser.role === 'teacher') {
+                    document.getElementById('teacherForm').style.display = 'block';
+                }
+                
+                loadHomeworks();
+            } else {
+                alert('Ошибка: ' + data.error);
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            document.getElementById('loginScreen').style.display = 'block';
+            document.getElementById('mainScreen').style.display = 'none';
+            document.getElementById('loginName').value = '';
+            document.getElementById('loginPassword').value = '';
+        }
+
+        async function loadHomeworks() {
+            const res = await fetch('/api/homeworks');
+            const homeworks = await res.json();
+            
+            const container = document.getElementById('homeworksList');
+            
+            if (homeworks.length === 0) {
+                container.innerHTML = '<p style="color:#999;">📭 Пока нет домашних заданий</p>';
+                return;
+            }
+
+            // Загружаем выполненные задания ученика
+            let submissions = [];
+            if (currentUser && currentUser.role === 'student') {
+                const subRes = await fetch(`/api/submissions/${encodeURIComponent(currentUser.name)}`);
+                submissions = await subRes.json();
+            }
+
+            container.innerHTML = homeworks.map(hw => {
+                const isCompleted = submissions.some(s => s.homeworkId === hw.id);
+                const dueDate = hw.dueDate ? new Date(hw.dueDate).toLocaleDateString('ru-RU') : 'не указан';
+                
+                return `
+                    <div class="card homework-card">
+                        <div class="homework-title">📘 ${escapeHtml(hw.title)}</div>
+                        <div class="homework-desc">${escapeHtml(hw.description)}</div>
+                        <div class="homework-meta">
+                            <span>📅 Срок: ${dueDate}</span>
+                            <span>👤 От: ${escapeHtml(hw.author)}</span>
+                            <span>🕐 ${new Date(hw.createdAt).toLocaleDateString('ru-RU')}</span>
+                        </div>
+                        ${currentUser && currentUser.role === 'student' ? `
+                            <div style="margin-top:12px;">
+                                ${isCompleted ? 
+                                    '<span style="color:#10b981;">✅ Выполнено</span>' : 
+                                    `<button class="btn btn-success" onclick="markCompleted(${hw.id})">✔ Отметить как выполнено</button>`
+                                }
+                            </div>
+                        ` : ''}
+                        ${currentUser && currentUser.role === 'teacher' ? `
+                            <div style="margin-top:12px;">
+                                <button class="btn btn-danger" onclick="deleteHomework(${hw.id})">🗑 Удалить</button>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function addHomework() {
+            const title = document.getElementById('hwTitle').value;
+            const description = document.getElementById('hwDesc').value;
+            const dueDate = document.getElementById('hwDue').value;
+
+            if (!title || !description) {
+                alert('Заполните название и описание');
+                return;
+            }
+
+            const res = await fetch('/api/homeworks', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    title,
+                    description,
+                    dueDate,
+                    author: currentUser.name
+                })
+            });
+            const data = await res.json();
+
+            if (data.success) {
+                document.getElementById('hwTitle').value = '';
+                document.getElementById('hwDesc').value = '';
+                document.getElementById('hwDue').value = '';
+                loadHomeworks();
+            }
+        }
+
+        async function deleteHomework(id) {
+            if (confirm('Удалить задание?')) {
+                await fetch(`/api/homeworks/${id}`, { method: 'DELETE' });
+                loadHomeworks();
+            }
+        }
+
+        async function markCompleted(homeworkId) {
+            await fetch('/api/submit', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    homeworkId,
+                    studentName: currentUser.name
+                })
+            });
+            loadHomeworks();
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Проверка автологина
+        if (currentUser) {
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('mainScreen').style.display = 'block';
+        }
+    </script>
+</body>
+</html>

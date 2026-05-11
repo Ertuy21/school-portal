@@ -1,0 +1,24 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "name": "Учитель",
+      "role": "teacher",
+      "password": "1234"
+    },
+    {
+      "id": 2,
+      "name": "Ученик",
+      "role": "student",
+      "password": "1234"
+    }
+  ],
+  "homeworks": [],
+  "submissions": [
+    {
+      "homeworkId": 1778495407256,
+      "studentName": "Ученик",
+      "completedAt": "2026-05-11T10:30:25.266Z"
+    }
+  ]
+}
